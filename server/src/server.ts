@@ -1,6 +1,7 @@
 import "dotenv/config"
 import express from "express"
 import cors from "cors"
+import { connectDB } from "./config/prisma.js"
 
 const app = express()
 
@@ -18,4 +19,5 @@ app.get("/", (req, res) => {
 
 app.listen(PORT, () => {
     console.log(`Server is running at port http://localhost:${PORT}`)
+    connectDB()
 })
