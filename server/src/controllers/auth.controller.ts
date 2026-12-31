@@ -2,6 +2,7 @@ import { Request, Response, CookieOptions } from "express";
 import { adminAuth } from "../config/firebase.js";
 import { prisma } from "../config/prisma.js";
 
+
 // cookie configuration
 const cookieOptions: CookieOptions = {
     httpOnly: true,
@@ -15,12 +16,11 @@ const cookieOptions: CookieOptions = {
     path: "/"
 }
 
+
 // GoogleAuthBody Interface
 interface GoogleAuthBody{
     firebaseToken: string;
 }
-
-// register user
 
 
 // login user
@@ -82,10 +82,78 @@ export const googleAuth = async(
         }
 
         // find or create user
-        
+        const user = await prisma.user.upsert({
+            where: {
+                firebaseUid,
+            },
+            update: {
+                email,
+                name: name || null,
+                photoUrl: picture || null
+            },
+            create: {
+                firebaseUid,
+                email,
+                name: name || null,
+                photoUrl: picture || null
+            },
+        })
 
+        // create firebase session cookie
+        const sessionCookie = await adminAuth.createSessionCookie(
+            firebaseToken,
+            {
+                expiresIn: cookieOptions.maxAge!,
+            }
+        )
+
+        // set httponly cookie
+        res.cookie("token", sessionCookie, cookieOptions)
+
+        // send user information
+        res.status(200).json({
+            success: true,
+            message: "Google login successful",
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                photoUrl: user.photoUrl,
+                role: user.role,
+                tripCoins: user.tripCoins
+            }
+        })
     } catch (error) {
+        console.error("Google authentication error:", error)
+
+        const code = 
+            typeof error === "object" &&
+            error != null &&
+            "code" in error 
+                ? String(error.code)
+                : "";
         
+        // firebase authentication errors
+        const invalidTokenCodes = [
+            "auth/id-token-expired",
+            "auth/id-token-revoked",
+            "auth/invalid-id-token",
+            "auth/argument-error",
+            "auth/user disabled",
+        ]
+
+        if(invalidTokenCodes.includes(code)){
+            res.status(401).json({
+                success: false,
+                message: "Invalid or expired firebase token"
+            })
+            return
+        }
+
+        res.status(500).json({
+            success: false,
+            message: "Google authentication failed"
+        })
     }
 }
 
