@@ -212,3 +212,22 @@ export const getCurrentUser = async(
         })
     }
 }
+
+
+// logout
+export const logout = async (
+    req: Request,
+    res: Response
+): Promise<void> => {
+    // object destructure
+    const {maxAge, ...clearCookieOptions} = cookieOptions
+
+    // clear cookie
+    res.clearCookie("token", clearCookieOptions)
+
+    // response
+    res.status(200).json({
+        success: true,
+        message: "Logged out successfully"
+    })
+}
