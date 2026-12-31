@@ -159,3 +159,56 @@ export const googleAuth = async(
 
 
 // get current user
+export const getCurrentUser = async(
+    req: Request & { user?: { id: string } },
+    res: Response
+): Promise<void> => {
+    try {
+        // user authentication
+        if(!req.user){
+            res.status(401).json({
+                success: false,
+                message: "Unauthorized",
+            })
+            return
+        }
+
+        // fetch user from database
+        const user = await prisma.user.findUnique({
+            where: {
+                id: Number(req.user.id)
+            },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                photoUrl: true,
+                role: true,
+                tripCoins: true,
+                createdAt: true
+            }
+        })
+
+        // check whether user exists
+        if(!user){
+            res.status(404).json({
+                success: false, 
+                message: "User not found"
+            })
+            return
+        }
+
+        // response
+        res.status(200).json({
+            success: true,
+            user
+        })        
+    } catch (error) {
+        console.error("Get current user error", error)
+
+        res.status(500).json({
+            success: false,
+            message: "Failed to get current user"
+        })
+    }
+}
