@@ -160,7 +160,7 @@ export const googleAuth = async(
 
 // get current user
 export const getCurrentUser = async(
-    req: Request & { user?: { id: string } },
+    req: Request,
     res: Response
 ): Promise<void> => {
     try {
@@ -176,7 +176,7 @@ export const getCurrentUser = async(
         // fetch user from database
         const user = await prisma.user.findUnique({
             where: {
-                id: Number(req.user.id)
+                id: req.user.id
             },
             select: {
                 id: true,
