@@ -139,7 +139,7 @@ export const googleAuth = async(
             "auth/id-token-revoked",
             "auth/invalid-id-token",
             "auth/argument-error",
-            "auth/user disabled",
+            "auth/user-disabled",
         ]
 
         if(invalidTokenCodes.includes(code)){

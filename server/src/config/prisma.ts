@@ -12,7 +12,7 @@ export const prisma = new PrismaClient({ adapter });
 
 export const connectDB = async() => {
   try{
-    await prisma.$connect
+    await prisma.$connect()
     console.log("Database connected")
   }catch(error){
     console.log(`Database connection failed, ${error}`)

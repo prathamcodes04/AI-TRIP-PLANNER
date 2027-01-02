@@ -9,6 +9,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { APP_NAME } from "../lib/helpers";
 import tripIcon from "../assets/icon.png";
+import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "@/lib/firebase";
+import api from "@/lib/axios";
+import { isAxiosError } from "axios";
 
 const features = [
     { icon: Sparkles, title: "AI Itineraries" },
@@ -26,7 +30,37 @@ function Login() {
    const [error, setError] = useState("");
    const navigate = useNavigate();
 
-   const handleGoogleLogin = async () => {}
+   const handleGoogleLogin = async () => {
+      try {
+         setLoading(true)
+         setError("")
+
+         const result = await signInWithPopup(auth, provider)
+         const firebaseToken = await result.user.getIdToken()
+         const {data} = await api.post("/api/auth/google", { firebaseToken })
+         // console.log(data)
+
+         navigate("/", {replace: true})
+      
+      } catch (err) {
+   if (isAxiosError(err)) {
+      console.error("Backend Error:", err.response?.data || err.message);
+
+      setError(
+         err.response?.data?.message ||
+         "Google login failed. Please try again"
+      );
+   } else if (err instanceof Error) {
+      console.error("Firebase Login Error:", err.message);
+
+      setError(err.message);
+   } else {
+      setError("Google login failed. Please try again");
+   }
+} finally {
+   setLoading(false);
+}
+   }
 
    return (
    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-linear-to-b from-[#e8f0ff] via-white to-[#f3f7ff] p-4 text-slate-900">
